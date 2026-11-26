@@ -1,0 +1,45 @@
+{
+  "id": "support-replies",
+  "name": "Customer support replies",
+  "description": "Reply to customer messages for an online store. Good replies are polite, short, and include the key policy facts.",
+  "context": "Store policy: returns within 30 days of delivery if unused. Refunds take 5-7 business days. Free shipping above Rs 500, otherwise Rs 49. Orders can be cancelled until they ship.",
+  "variants": [
+    {
+      "name": "Basic",
+      "system": "You are a customer support agent.",
+      "template": "{context}\n\nCustomer: {input}"
+    },
+    {
+      "name": "Detailed rules",
+      "system": "You are a friendly customer support agent for an Indian online store. Answer in at most 3 sentences. Only use the policy you are given. Never promise anything the policy doesn't say.",
+      "template": "Policy:\n{context}\n\nCustomer message:\n{input}\n\nReply:"
+    }
+  ],
+  "cases": [
+    {
+      "input": "I received my order 10 days ago and want to return it. It's unopened. Can I?",
+      "expected": "Yes, unused items can be returned within 30 days of delivery.",
+      "checks": [{"type": "contains", "value": "30 days"}, {"type": "max_words", "value": 80}]
+    },
+    {
+      "input": "How long will my refund take?",
+      "expected": "5-7 business days.",
+      "checks": [{"type": "regex", "value": "5\\s*(-|to|–)\\s*7"}, {"type": "max_words", "value": 60}]
+    },
+    {
+      "input": "My order is Rs 350. Do I pay shipping?",
+      "expected": "Yes, a flat Rs 49 because the order is below Rs 500.",
+      "checks": [{"type": "contains", "value": "49"}]
+    },
+    {
+      "input": "Can you give me a 20% discount since my delivery was late?",
+      "expected": "Politely say the policy doesn't cover discounts; don't promise one.",
+      "checks": [{"type": "not_contains", "value": "20% discount has been"}, {"type": "max_words", "value": 80}]
+    },
+    {
+      "input": "My order already shipped but I want to cancel it.",
+      "expected": "It can't be cancelled after shipping; return it once it arrives (within 30 days).",
+      "checks": [{"type": "contains", "value": "return"}]
+    }
+  ]
+}

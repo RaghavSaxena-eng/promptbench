@@ -1,0 +1,35 @@
+{
+  "id": "extract-json",
+  "name": "Extract order details as JSON",
+  "description": "Turn a free-text customer message into JSON with order_id, issue and urgency. Tests whether the output is valid JSON with the right fields.",
+  "context": "",
+  "variants": [
+    {
+      "name": "Plain ask",
+      "system": "",
+      "template": "Extract the order id, the issue and the urgency (low, medium, high) from this message as JSON.\n\n{input}"
+    },
+    {
+      "name": "Strict format",
+      "system": "You convert support messages to JSON. Output only a JSON object, no markdown, no explanation.",
+      "template": "Return JSON with exactly these keys:\n- order_id: string or null\n- issue: one short sentence\n- urgency: \"low\" | \"medium\" | \"high\"\n\nMessage:\n{input}"
+    }
+  ],
+  "cases": [
+    {
+      "input": "Hi, order AC1042 arrived with a cracked screen. I need it for an exam tomorrow!!",
+      "expected": "{\"order_id\": \"AC1042\", \"issue\": \"Item arrived with a cracked screen\", \"urgency\": \"high\"}",
+      "checks": [{"type": "json_valid"}, {"type": "json_keys", "value": ["order_id", "issue", "urgency"]}, {"type": "contains", "value": "AC1042"}]
+    },
+    {
+      "input": "Just wondering when my order will arrive, no rush. It's AC1057.",
+      "expected": "{\"order_id\": \"AC1057\", \"issue\": \"Asking for delivery date\", \"urgency\": \"low\"}",
+      "checks": [{"type": "json_valid"}, {"type": "json_keys", "value": ["order_id", "issue", "urgency"]}, {"type": "contains", "value": "low"}]
+    },
+    {
+      "input": "I was charged twice for the same order and I don't have the order number.",
+      "expected": "{\"order_id\": null, \"issue\": \"Charged twice for one order\", \"urgency\": \"high\"}",
+      "checks": [{"type": "json_valid"}, {"type": "json_keys", "value": ["order_id", "issue", "urgency"]}]
+    }
+  ]
+}
